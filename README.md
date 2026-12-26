@@ -5,6 +5,7 @@
 *Universal MoE Brain MRI scanner (`llama.cpp` patch + calibration runner) and zero-loss physical GGUF v3 expert slicer. Works with **Qwen 4, Qwen 3 MoE, DeepSeek V2/V3/R1/4.1, Mixtral, GLM-4.5, Llama 4, Kimi K2, GPT-OSS, OLMoE** and other MoE models supported by `llama.cpp`. 0% re-quantization loss, ~20–45 seconds per cut, native compatibility with `PolyStrata`, `llama.cpp`, `LM Studio`, and `Ollama`.*
 
 📲 **Telegram-канал Vibe Dev:** [https://t.me/ai_svalka](https://t.me/ai_svalka)
+🤗 **Готовая обрезанная модель Qwen 4 `160E` (13.73 ГБ, 10/10) на Hugging Face:** [https://huggingface.co/shpongleholic/Qwen4-35B-A3B-Guillotine-160E-GGUF](https://huggingface.co/shpongleholic/Qwen4-35B-A3B-Guillotine-160E-GGUF)
 
 ---
 
