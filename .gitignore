@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.gguf
+*.prof
+*.guillotine.json
+.DS_Store
+Thumbs.db
