@@ -26,17 +26,15 @@ gguf-guillotine/
 
 ---
 
-## Поддерживаемые MoE-архитектуры
+## Поддерживаемые MoE-архитектуры (актуально на конец 2026)
 
 | Модель | Слои (Dense + MoE) | Эксперты / `top_k` | Особенности, которые скрипт обрабатывает сам |
 | --- | --- | --- | --- |
-| **Qwen 4 (35B-A3B)** | `41` MoE | `256` / `8` | 2-шардовый GGUF с Engram (hardlink `00002`, 0 лишних байт), `.prof` для PolyStrata |
-| **Qwen 3 MoE (30B-A3B / 235B-A22B)** | `48` / `94` MoE | `128` / `8` | Одно- и многошардовые GGUF, `ffn_moe_weights_norm-` |
-| **DeepSeek V2 / V3 / R1 / 4.1** | Dense `0..2` + MoE `3..60` | `256` / `8` | Авто-пропуск плотных слоёв, **сохранение экспертных групп** (`expert_group_count=8`) или авто-сплющивание, многошардовый N-shard срез |
-| **Mixtral 8x7B / 8x22B** | `32` / `56` MoE | `8` / `2` | Авто-перехват `ffn_moe_weights_softmax-` (`norm_w=false`), поддержка `--keep 6` / `--keep 4` |
-| **GLM-4.5 / GLM-4.5-Air** | Dense + MoE (до `92` слоёв) | `128` / `8` | Поддержка `>64` слоёв, `exp_probs_b.bias` |
-| **Llama 4 Scout / Maverick** | Чередующиеся Dense/MoE | `16` / `128` (`top_k=1`) | Авто-перехват 3D `ffn_moe_weights-`, слитый `ffn_gate_up_exps.weight`, REAP для `MXFP4` |
-| **Kimi K2 / GPT-OSS / OLMoE** | до `256` слоёв | до `1024` экспертов | Поддержка bias-тензоров экспертов (`ffn_*_exps.bias`) и `MXFP4`/`BF16`/`F16`/`Q*`/`IQ*` |
+| **Qwen4-35B-A3B** | `41` MoE | `256` / `8` | 2-шардовый GGUF с Engram (hardlink `00002`, 0 лишних байт), `.prof` для PolyStrata |
+| **DeepSeek-V4.1-Flash (552B) / V4-Pro (1.6T)** | MoE + Engram | `384` / `6` | Авто-срез `exp_probs_b.bias` и `exp_probs_b_vl.bias` (vision), многошардовый N-shard GGUF, hardlink Engram |
+| **GLM-5 / GLM-5.2 / GLM-5.3 (744B / 320B Flash)** | Dense + MoE | `256` | Авто-пропуск плотных слоёв, многошардовые GGUF, `exp_probs_b.bias` |
+| **Kimi K3 / K3.1 Pro (2.8T)** | `1` Dense + `92` MoE | `896` / `16` | До `256` слоёв и `1024` экспертов, LatentMoE (`build_moe_ffn`), нативный REAP для `MXFP4` |
+| **Другие MoE (`llama.cpp`)** | до `256` слоёв | до `1024` экспертов | Авто-выбор `weights_norm` / `weights_softmax` / `weights`, группы экспертов (`expert_group_count`), `ffn_gate_up_exps`, `ffn_norm_exps`, bias-тензоры |
 
 ---
 

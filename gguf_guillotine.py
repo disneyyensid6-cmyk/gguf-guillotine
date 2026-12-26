@@ -94,7 +94,9 @@ MOE_SUFFIXES = (
     "ffn_down_exps.bias",
     "ffn_gate_up_exps.weight",
     "ffn_gate_up_exps.bias",
+    "ffn_norm_exps.weight",
     "exp_probs_b.bias",
+    "exp_probs_b_vl.bias",
 )
 
 PLE_TENSOR_RE = re.compile(r"^(blk\.\d+\.ple_.*|per_layer_token_embd\..*)$")
