@@ -14,9 +14,9 @@
 ```text
 gguf-guillotine/
 ├── gguf_guillotine.py                    # Универсальная гильотина GGUF v3 (1-шардовые и N-шардовые MoE)
-├── calib_ru_code_math.json               # Готовая МРТ-карта для Qwen4-35B-A3B (16 747 токенов)
+├── calib_ru_code_math.json               # Готовая 7-доменная МРТ-карта v2 для Qwen4-35B-A3B (34 458 токенов, вкл. tool_calling и HTML/CSS)
 └── scanner/
-    ├── calibrate_moe.py                  # Универсальный скрипт-калибратор (5 встроенных доменов + --corpus-dir)
+    ├── calibrate_moe.py                  # Универсальный скрипт-калибратор (7 встроенных доменов + --corpus-dir)
     └── llama_cpp_mri_patch/
         ├── apply_mri_patch.py            # Авто-патчер для любого свежего llama.cpp (без конфликтов)
         ├── llama-moe-mri.h               # Заголовок универсального МРТ-зонда
@@ -57,6 +57,10 @@ python gguf_guillotine.py \
 ```
 
 Готовый файл `Qwen4-160E-00001-of-00002.gguf` (+ hardlink на `00002` + `Qwen4-160E.prof`) запускается без патчей в **PolyStrata**, **llama.cpp**, **LM Studio** и **Ollama**.
+
+> **Важно для PolyStrata:** для обрезанной модели всегда передавайте сгенерированный рядом новый `.prof` (не старый от 256 экспертов) и **отключайте `--tail-skip`** — двойное отсечение экспертов поверх −37.5% может ломать связность речи.
+
+> **Обновление v2 (34 458 токенов, 7 доменов):** в карту `calib_ru_code_math.json` и встроенный калибратор `scanner/calibrate_moe.py` добавлены домены **`tool_calling`** (реальные многошаговые вызовы `tools=[...]`) и **`web_html_css`** (длинные однофайловые HTML+CSS+JS приложения) с `max_protect = 0.55`. Это убрало зацикливание на HTML/CSS и полностью восстановило 2- и 3-шаговый tool-calling на `160E` при том же размере `13.73 ГБ`.
 
 ---
 
@@ -187,11 +191,11 @@ python gguf_guillotine.py \
 --keep             Число выживших экспертов на слой
 --mri              JSON-карта калибровки от scanner/calibrate_moe.py
 --prof             Опциональный базовый .prof-файл PolyStrata для подмешивания
---domains          Целевые домены (по умолчанию: code,russian,math_logic,english_tech)
+--domains          Целевые домены (по умолчанию: code,web_html_css,tool_calling,russian,math_logic,english_tech)
 --antidomains      Анти-домены балласта (по умолчанию: foreign_cjk)
 --anti-penalty     Штраф балласта (по умолчанию: 0.25)
 --reap-alpha       Степень REAP-нормы ||W_down|| (по умолчанию: 0.5; 0 = выкл)
---max-protect      Защита узких специалистов по доменам (по умолчанию: 0.45)
+--max-protect      Защита узких специалистов по доменам (по умолчанию: 0.55)
 --flatten-groups   Сбросить expert_group_count=1 для произвольного --keep на DeepSeek
 --drop-engram      Вырезать таблицу Engram/PLE в один GGUF-файл (для Qwen 4 не рекомендуется)
 --inspect          Показать архитектуру MoE, слои, типы весов и прогноз экономии ГБ

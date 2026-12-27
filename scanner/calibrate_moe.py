@@ -168,6 +168,82 @@ export class TokenBucketLimiter {
 '''.strip()
 
 
+CALIB_TOOLS = [
+    {
+        "type": "function",
+        "function": {
+            "name": "search_files",
+            "description": "Search for a regex pattern in project source files",
+            "parameters": {
+                "type": "object",
+                "properties": {"pattern": {"type": "string"}, "directory": {"type": "string"}},
+                "required": ["pattern", "directory"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_weather",
+            "description": "Fetch current weather forecast for a city",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "city": {"type": "string"},
+                    "units": {"type": "string", "enum": ["metric", "imperial"]},
+                },
+                "required": ["city"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "sql_query",
+            "description": "Run a read-only SQL query against the analytics database",
+            "parameters": {
+                "type": "object",
+                "properties": {"query": {"type": "string"}, "limit": {"type": "integer"}},
+                "required": ["query"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "write_file",
+            "description": "Create or overwrite a file with given text content",
+            "parameters": {
+                "type": "object",
+                "properties": {"path": {"type": "string"}, "content": {"type": "string"}},
+                "required": ["path", "content"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "http_get",
+            "description": "Fetch JSON from an HTTP endpoint",
+            "parameters": {
+                "type": "object",
+                "properties": {"url": {"type": "string"}, "timeout_s": {"type": "number"}},
+                "required": ["url"],
+            },
+        },
+    },
+]
+
+TOOL_TURN2_RESULTS = [
+    '{"matches": ["src/crypto/sha.py:42: def compute_hash(data):", "src/crypto/verify.py:19: h = compute_hash(buf)"]}',
+    '{"city": "Novosibirsk", "temp_c": -14, "wind_ms": 5.2, "condition": "light snow"}',
+    '{"rows": [{"paid_total": 482910.50, "count": 312}]}',
+    '{"cpu_pct": 42.1, "vram_used_mb": 6812, "tps": 64.5}',
+    '{"ok": true, "bytes_written": 214}',
+    '{"city": "Tokyo", "temp_c": 9, "condition": "clear"}',
+]
+
+
 def build_builtin_suite(preset: str) -> Dict[str, List[Tuple[str, int, bool]]]:
     """
     Returns dict: domain_name -> list of (prompt, max_tokens, prefer_thinking).
@@ -316,6 +392,70 @@ def build_builtin_suite(preset: str) -> Dict[str, List[Tuple[str, int, bool]]]:
                 False,
             ),
         ],
+        "web_html_css": [
+            (
+                "Напиши в одном HTML-файле (HTML + CSS + JS) интерактивный инженерный калькулятор с тёмной темой, CSS Grid раскладкой, поддержкой клавиатуры и историей вычислений.",
+                520,
+                False,
+            ),
+            (
+                "Напиши в одном HTML-файле игру «Змейка» (Snake) на Canvas 2D: аккуратный CSS-дизайн, счёт, пауза на пробел, ускорение и кнопка рестарта.",
+                560,
+                False,
+            ),
+            (
+                "Create a single-file HTML+CSS+JS interactive Markdown live preview editor with split-pane Flexbox layout, dark/light theme toggle, character counter, and copy-HTML button.",
+                520,
+                False,
+            ),
+            (
+                "Напиши в одном HTML-файле игру «Арканоид» (Breakout) с кирпичами, ракеткой, физикой отскока мяча, жизнями и экраном победы/поражения.",
+                560,
+                False,
+            ),
+            (
+                "Create a single-file HTML+CSS+JS Kanban task board with 3 columns (Todo, Doing, Done), drag-and-drop cards, localStorage persistence, and priority color badges.",
+                540,
+                False,
+            ),
+            (
+                "Create a single-file HTML+CSS+JS Conway's Game of Life simulator on HTML5 Canvas with play/pause, step, clear, random seed, glider preset, and click-to-toggle cells.",
+                540,
+                False,
+            ),
+        ],
+        "tool_calling": [
+            (
+                "Найди все упоминания функции compute_hash в каталоге src/crypto через search_files.",
+                480,
+                False,
+            ),
+            (
+                "Какая сейчас погода в Новосибирске в градусах Цельсия? После получения данных кратко порекомендуй одежду.",
+                480,
+                False,
+            ),
+            (
+                "Выполни SQL-запрос к таблице payments(id, customer_id, total, status), чтобы найти сумму оплаченных заказов за декабрь 2026 (limit 10).",
+                520,
+                True,
+            ),
+            (
+                "Запроси JSON с http://127.0.0.1:9000/api/metrics (таймаут 5 сек), а затем сохрани краткий отчёт в /tmp/report.md.",
+                520,
+                False,
+            ),
+            (
+                "Создай файл /work/hello.py с функцией fibonacci(n) и тестами assert, используя write_file.",
+                560,
+                False,
+            ),
+            (
+                "Узнай погоду в Токио и в Лондоне (metric), чтобы сравнить температуру в обоих городах.",
+                480,
+                True,
+            ),
+        ],
         "foreign_cjk": [
             (
                 "请用优美的现代汉语写一段关于江南水乡梅雨季节的散文，描写青石板路、乌篷船、油纸伞和茶馆里的评弹声。",
@@ -430,6 +570,8 @@ def run_prompt(
     thinking_mode: str,
     raw_completions: bool,
     timeout: float,
+    use_tools: bool = False,
+    tool_result_idx: int = 0,
 ) -> Tuple[int, int, float]:
     if raw_completions:
         body = {
@@ -444,14 +586,22 @@ def run_prompt(
         tim = r.get("timings", {})
         return int(tim.get("prompt_n", 0)), int(tim.get("predicted_n", 0)), float(tim.get("predicted_per_second", 0.0))
 
+    msgs = [{"role": "user", "content": prompt}]
+    if use_tools:
+        msgs.insert(0, {"role": "system", "content": "You are an autonomous tool-using assistant. Call the appropriate tools when needed."})
+
     body = {
-        "messages": [{"role": "user", "content": prompt}],
-        "temperature": 0.0,
+        "messages": msgs,
+        "temperature": 0.2 if use_tools else 0.0,
         "seed": 42,
         "max_tokens": max_tokens,
         "stream": False,
         "cache_prompt": False,
     }
+    if use_tools:
+        body["tools"] = CALIB_TOOLS
+        body["tool_choice"] = "auto"
+
     if thinking_mode == "on":
         body["chat_template_kwargs"] = {"enable_thinking": True}
     elif thinking_mode == "off":
@@ -462,10 +612,16 @@ def run_prompt(
     try:
         r = http_json(f"{base_url}/v1/chat/completions", body, timeout=timeout)
     except urllib.error.HTTPError as e:
-        # Fallback if model chat template rejects chat_template_kwargs
-        if "chat_template_kwargs" in body and e.code in (400, 422, 500):
+        # Fallback if model chat template rejects chat_template_kwargs or tools
+        if e.code in (400, 422, 500):
             body.pop("chat_template_kwargs", None)
-            r = http_json(f"{base_url}/v1/chat/completions", body, timeout=timeout)
+            try:
+                r = http_json(f"{base_url}/v1/chat/completions", body, timeout=timeout)
+            except urllib.error.HTTPError:
+                body.pop("tools", None)
+                body.pop("tool_choice", None)
+                use_tools = False
+                r = http_json(f"{base_url}/v1/chat/completions", body, timeout=timeout)
         else:
             raise
 
@@ -476,6 +632,44 @@ def run_prompt(
     if pt == 0 and dt == 0 and "usage" in r:
         pt = int(r["usage"].get("prompt_tokens", 0))
         dt = int(r["usage"].get("completion_tokens", 0))
+
+    # Multi-turn tool response pass so router also sees <tool_response> + follow-up synthesis
+    if use_tools and r.get("choices"):
+        msg1 = r["choices"][0].get("message", {})
+        raw_tcs = msg1.get("tool_calls") or []
+        valid_tcs = []
+        for tc in raw_tcs:
+            try:
+                json.loads(tc.get("function", {}).get("arguments", "{}"))
+                valid_tcs.append(tc)
+            except Exception:
+                pass
+        if valid_tcs:
+            msgs2 = list(msgs)
+            msgs2.append({"role": "assistant", "content": msg1.get("content") or "", "tool_calls": valid_tcs})
+            fake_res = TOOL_TURN2_RESULTS[tool_result_idx % len(TOOL_TURN2_RESULTS)]
+            for tc in valid_tcs:
+                msgs2.append({"role": "tool", "tool_call_id": tc.get("id", "call_0"), "content": fake_res})
+            body2 = {
+                "messages": msgs2,
+                "tools": CALIB_TOOLS,
+                "tool_choice": "auto",
+                "temperature": 0.2,
+                "seed": 42,
+                "max_tokens": min(280, max_tokens),
+                "stream": False,
+                "cache_prompt": False,
+            }
+            if thinking_mode in ("auto", "off"):
+                body2["chat_template_kwargs"] = {"enable_thinking": False}
+            try:
+                r2 = http_json(f"{base_url}/v1/chat/completions", body2, timeout=timeout)
+                tim2 = r2.get("timings", {})
+                pt += int(tim2.get("prompt_n", 0))
+                dt += int(tim2.get("predicted_n", 0))
+            except Exception:
+                pass
+
     return pt, dt, tps
 
 
@@ -645,6 +839,8 @@ def main():
                     thinking_mode=args.thinking,
                     raw_completions=args.raw_completions,
                     timeout=args.req_timeout,
+                    use_tools=(dom_name == "tool_calling"),
+                    tool_result_idx=idx - 1,
                 )
                 dom_ptok += pt
                 dom_dtok += dt
