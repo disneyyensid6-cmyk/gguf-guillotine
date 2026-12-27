@@ -5,7 +5,32 @@
 *Universal MoE Brain MRI scanner (`llama.cpp` patch + calibration runner) and zero-loss physical GGUF v3 expert slicer. Works with **Qwen 4, Qwen 3 MoE, DeepSeek V2/V3/R1/4.1, Mixtral, GLM-4.5, Llama 4, Kimi K2, GPT-OSS, OLMoE** and other MoE models supported by `llama.cpp`. 0% re-quantization loss, ~20–45 seconds per cut, native compatibility with `PolyStrata`, `llama.cpp`, `LM Studio`, and `Ollama`.*
 
 📲 **Telegram-канал Vibe Dev:** [https://t.me/ai_svalka](https://t.me/ai_svalka)
-🤗 **Готовая обрезанная модель Qwen 4 `160E` (13.73 ГБ, 10/10) на Hugging Face:** [https://huggingface.co/shpongleholic/Qwen4-35B-A3B-Guillotine-160E-GGUF](https://huggingface.co/shpongleholic/Qwen4-35B-A3B-Guillotine-160E-GGUF)
+🤗 **Готовая обрезанная модель Qwen 4 `160E v2` (13.73 ГБ ядро + 11.52 ГБ Engram) на Hugging Face:** [https://huggingface.co/shpongleholic/Qwen4-35B-A3B-Guillotine-160E-GGUF](https://huggingface.co/shpongleholic/Qwen4-35B-A3B-Guillotine-160E-GGUF)
+
+---
+
+## Установка в 1 команду (Windows: PolyStrata + Qwen 4 `160E v2`)
+
+Откройте **PowerShell** и вставьте одну строку:
+
+```powershell
+irm https://raw.githubusercontent.com/disneyyensid6-cmyk/gguf-guillotine/main/install-polystrata-160e.ps1 | iex
+```
+
+**Что установщик сделает сам:**
+1. Проверит видеокарту NVIDIA (RTX 20–50, 8+ ГБ VRAM), ОЗУ и свободное место; спросит папку установки (по умолчанию `D:\Qwen4-160E`, чтобы не забивать `C:`).
+2. Поставит изолированный Python `.venv`, скачает свежий **PolyStrata** ([simplexai-labs/PolyStrata](https://github.com/simplexai-labs/PolyStrata)) и CUDA 13 runtime (`nvidia-cublas` + `nvidia-cuda-runtime`, без установки PyTorch/CUDA Toolkit).
+3. Скачает с Hugging Face все 3 файла **`Qwen4-35B-A3B Guillotine 160E v2`** с **докачкой при обрыве** (ядро `13.73 ГБ` + Engram `11.52 ГБ` + профиль `.prof` v2). Если `00002-of-00002.gguf` (Engram) у вас уже есть от стоковой Qwen 4 или v1 — просто укажите путь к нему при запросе, и установщик подключит его без повторного скачивания 11.52 ГБ.
+4. Извлечёт токенизатор прямо из GGUF и создаст два готовых ярлыка запуска с безопасными настройками под `160E v2` (Lossless `q8_0` KV, v2 `.prof`, без `--tail-skip`):
+   - **`Start-Qwen4-160E-v2.bat`** — Lossless 32K (Web UI `http://127.0.0.1:8084/` и OpenAI API `http://127.0.0.1:8084/v1`)
+   - **`Start-Qwen4-160E-v2-128K.bat`** — длинный контекст 128K
+
+> **Важно про обычную (закрытую) Strata:** приложение Strata имеет жёсткий белый список размеров моделей (`256` экспертов) и отклонит обрезанную `160E` с ошибкой `this is not a model size Strata knows`. Запускайте `160E v2` через **PolyStrata** (установщик выше) или обычный **`llama.cpp`** — они читают число экспертов напрямую из заголовка GGUF.
+
+Опционально перед командой можно задать папку и путь к уже скачанному Engram:
+```powershell
+$env:INSTALL_DIR="D:\Qwen4-160E"; $env:ENGRAM_PATH="D:\path\to\00002-of-00002.gguf"; irm https://raw.githubusercontent.com/disneyyensid6-cmyk/gguf-guillotine/main/install-polystrata-160e.ps1 | iex
+```
 
 ---
 
@@ -13,6 +38,7 @@
 
 ```text
 gguf-guillotine/
+├── install-polystrata-160e.ps1           # Установщик в 1 команду для Windows (PolyStrata + Qwen4 160E v2)
 ├── gguf_guillotine.py                    # Универсальная гильотина GGUF v3 (1-шардовые и N-шардовые MoE)
 ├── calib_ru_code_math.json               # Готовая 7-доменная МРТ-карта v2 для Qwen4-35B-A3B (34 458 токенов, вкл. tool_calling и HTML/CSS)
 └── scanner/
