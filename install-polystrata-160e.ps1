@@ -32,6 +32,9 @@ function Write-Banner {
     Write-Host ""
     Write-Host "=================================================================" -ForegroundColor Cyan
     Write-Host "  PolyStrata + Qwen4-35B-A3B Guillotine 160E v2  (Windows CUDA)" -ForegroundColor Green
+    Write-Host "  ВНИМАНИЕ. 160E v2 экспериментальная. Возможны бессвязные ответы и ошибки в простых условиях." -ForegroundColor Yellow
+    Write-Host "  Для повседневной работы рекомендуем исходную Qwen4 256E. Веса v2 не менялись." -ForegroundColor Yellow
+    Write-Host "  Experimental model. V2 can produce incoherent or incorrect replies." -ForegroundColor Yellow
     Write-Host "  GitHub : https://github.com/disneyyensid6-cmyk/gguf-guillotine" -ForegroundColor Gray
     Write-Host "  Model  : shpongleholic/Qwen4-35B-A3B-Guillotine-160E-GGUF (v2)" -ForegroundColor Gray
     Write-Host "=================================================================" -ForegroundColor Cyan
@@ -472,7 +475,7 @@ Write-Utf8NoBom $cfg128kPath ($cfg128k | ConvertTo-Json -Depth 6)
 
 $libPathJoined = ($libDirs -join ';')
 
-function Write-LauncherBat([string]$BatPath, [string]$Title, [string]$CfgFile) {
+function Write-LauncherBat([string]$BatPath, [string]$Title, [string]$CfgFile, [string]$ModelId) {
     $bat = @"
 @echo off
 chcp 65001 >nul
@@ -489,9 +492,10 @@ set "PATH=$libPathJoined;%PATH%"
 title $Title
 echo =================================================================
 echo   $Title
+echo   Экспериментальная версия. Проверяйте ответы и команды перед запуском.
 echo   Web UI     : http://127.0.0.1:$port/
 echo   OpenAI API : http://127.0.0.1:$port/v1
-echo   Model ID   : qwen4-160e-v2
+echo   Model ID   : $ModelId
 echo   Остановка  : закройте это окно или нажмите Ctrl+C
 echo =================================================================
 cd /d "$termDir"
@@ -504,8 +508,8 @@ pause
 
 $bat32k  = Join-Path $installDir "Start-Qwen4-160E-v2.bat"
 $bat128k = Join-Path $installDir "Start-Qwen4-160E-v2-128K.bat"
-Write-LauncherBat $bat32k  "Qwen4-35B-A3B Guillotine 160E v2 | PolyStrata Lossless 32K" $cfg32kPath
-Write-LauncherBat $bat128k "Qwen4-35B-A3B Guillotine 160E v2 | PolyStrata Long 128K"     $cfg128kPath
+Write-LauncherBat $bat32k  "Qwen4-35B-A3B Guillotine 160E v2 - PolyStrata Lossless 32K" $cfg32kPath $cfg32k.model_name
+Write-LauncherBat $bat128k "Qwen4-35B-A3B Guillotine 160E v2 - PolyStrata Long 128K"     $cfg128kPath $cfg128k.model_name
 
 # Create Desktop shortcut (best-effort, non-fatal)
 try {
