@@ -290,6 +290,21 @@ def build_builtin_suite(preset: str) -> Dict[str, List[Tuple[str, int, bool]]]:
                 220,
                 False,
             ),
+            (
+                "Напиши на Go HTTP-сервис для сокращения URL: in-memory хранилище с RWMutex, валидация http/https, генерация короткого ключа через crypto/rand, graceful shutdown и table-driven тесты для параллельных запросов.",
+                300,
+                False,
+            ),
+            (
+                "Реализуй на Python асинхронный парсер RSS с asyncio и aiohttp: ограничь concurrency семафором, добавь timeout, retry с exponential backoff и jitter, корректную отмену задач и сохранение результатов в SQLite без блокировки event loop. Приведи код и поясни обработку ошибок.",
+                320,
+                True,
+            ),
+            (
+                "Проведи security review фрагмента Flask API: пароль хранится в MD5, SQL собирается f-строкой, JWT не проверяет exp, debug=True, а SECRET_KEY задан прямо в коде. Для каждой проблемы покажи безопасное исправление и добавь тест на SQL injection.",
+                240,
+                False,
+            ),
         ],
         "russian": [
             (
@@ -325,6 +340,21 @@ def build_builtin_suite(preset: str) -> Dict[str, List[Tuple[str, int, bool]]]:
             (
                 "Ты — опытный системный администратор Linux и Windows. Пользователь жалуется, что тормозит SSD при чтении больших файлов по 20 ГБ. Объясни по пунктам на русском, что проверить: кэш DRAM, очередь I/O, фрагментацию, файл подкачки и mmap.",
                 220,
+                False,
+            ),
+            (
+                "Исправь грамматику, пунктуацию и согласование в тексте, не меняя его смысл: «В связи с тем, что пять новых сотрудника пришло в отдел, их руководитель попросил всех прийти вовремя и распределить задачи между обоими старшими специалистами». Затем кратко объясни каждую правку.",
+                200,
+                False,
+            ),
+            (
+                "Напиши вежливое деловое письмо поставщику: заказ №1847 задержан на 12 дней, часть оборудования повреждена, нужна замена и новый график поставки. Тон уверенный, но без угроз и канцелярита. В конце добавь три подходящие темы письма.",
+                200,
+                False,
+            ),
+            (
+                "Прочитай условную заметку: «Компания перенесла запуск сервиса с 3 на 17 мая из-за сбоя платёжного шлюза. 94% пользователей уже прошли регистрацию; команда добавила резервный провайдер и усилила мониторинг». Сделай на русском: резюме в двух предложениях, список фактов без домыслов и заголовок до 60 знаков.",
+                180,
                 False,
             ),
         ],
@@ -369,6 +399,21 @@ def build_builtin_suite(preset: str) -> Dict[str, List[Tuple[str, int, bool]]]:
                 220,
                 True,
             ),
+            (
+                "Вычисли предел lim(x→0) (sin(3x) - 3x cos(x)) / x^3. Используй ряды Тейлора, покажи промежуточные члены и проверь результат численно для x=0.01.",
+                260,
+                True,
+            ),
+            (
+                "Сколькими способами можно распределить 12 одинаковых конфет между 4 детьми так, чтобы каждый получил хотя бы одну, а первый получил не больше пяти? Дай точное число через сочетания и проверь альтернативным подсчётом.",
+                260,
+                True,
+            ),
+            (
+                "Докажи, что для любых положительных a,b,c выполняется (a+b+c)(1/a+1/b+1/c) ≥ 9. Укажи условие равенства. Затем найди минимум a+b+c при abc=27.",
+                240,
+                True,
+            ),
         ],
         "english_tech": [
             (
@@ -390,6 +435,11 @@ def build_builtin_suite(preset: str) -> Dict[str, List[Tuple[str, int, bool]]]:
                 "Summarize the mathematical difference between L2 weight magnitude pruning, Wanda pruning, and router-weighted expert pruning (REAP) for sparse Mixture-of-Experts models.",
                 200,
                 False,
+            ),
+            (
+                "Design a fault-tolerant distributed job queue in English: at-least-once delivery, idempotency keys, leases, dead-letter queues, backpressure, and exactly-once myths. Include failure scenarios and a small API sketch.",
+                240,
+                True,
             ),
         ],
         "web_html_css": [
@@ -423,6 +473,16 @@ def build_builtin_suite(preset: str) -> Dict[str, List[Tuple[str, int, bool]]]:
                 540,
                 False,
             ),
+            (
+                "Build an accessible single-file HTML+CSS+JS expense tracker: semantic form labels, keyboard navigation, ARIA live validation, responsive table/cards, locale-aware RUB totals, localStorage, CSV export, and reduced-motion support.",
+                580,
+                False,
+            ),
+            (
+                "Создай одностраничный лендинг курса по Python на русском: адаптивная CSS Grid-сетка, мобильное меню без сторонних библиотек, вкладки программы с правильными ARIA-атрибутами, форма заявки с валидацией и prefers-color-scheme.",
+                560,
+                False,
+            ),
         ],
         "tool_calling": [
             (
@@ -454,6 +514,11 @@ def build_builtin_suite(preset: str) -> Dict[str, List[Tuple[str, int, bool]]]:
                 "Узнай погоду в Токио и в Лондоне (metric), чтобы сравнить температуру в обоих городах.",
                 480,
                 True,
+            ),
+            (
+                "Найди в src все вызовы verify_signature через search_files, затем составь /work/signature_audit.md с кратким чек-листом проверки подписей через write_file.",
+                560,
+                False,
             ),
         ],
         "foreign_cjk": [
